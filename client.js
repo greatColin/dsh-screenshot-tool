@@ -4,12 +4,14 @@
  * Adds one round control to the composer tool row, beside the add button. A
  * click first asks the Host for its native picker: every display gets its own
  * borderless always-on-top window showing that display's frozen capture, so the
- * region is picked on the real screen the way a desktop chat app does it. When
- * the Host has no native picker (another machine, another platform, an older
- * Host), the page falls back to its own fullscreen overlay over the same
- * captures. A confirmed region becomes a PNG attachment in the current message
- * draft through the conversation's own draft pipeline, so the composer's upload,
- * preview, retry, and send behaviour stays in charge.
+ * region is picked on the real screen the way a desktop chat app does it. The
+ * region can then be annotated with rectangles, ellipses, arrows, text and
+ * numbered markers before it is confirmed. When the Host has no native picker
+ * (another machine, another platform, an older Host), the page falls back to its
+ * own fullscreen overlay over the same captures. A confirmed region becomes a
+ * PNG attachment in the current message draft through the conversation's own
+ * draft pipeline, so the composer's upload, preview, retry, and send behaviour
+ * stays in charge.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-screenshot-tool',
@@ -47,9 +49,22 @@ window.__ModuleLoader__.load({
         button: 'Screenshot',
         hint: 'Drag to select a region · Enter to confirm · Esc to cancel',
         switchHint: 'Tab switches display',
+        annotateHint: 'Pick a tool, then draw in the region · Ctrl+Z undoes',
         display: 'Display {index}',
         confirm: 'Add to message',
         cancel: 'Cancel',
+        rect: 'Rect',
+        ellipse: 'Ellipse',
+        arrow: 'Arrow',
+        text: 'Text',
+        marker: 'Number',
+        undo: 'Undo',
+        reselect: 'Reselect',
+        pin: 'Pin',
+        copy: 'Copy',
+        send: 'Send',
+        pinHint: 'Drag to move · scroll to zoom · right click to close',
+        copied: 'Copied to the clipboard',
         size: '{width} × {height}',
         failed: 'Screen capture failed: {reason}',
         insertFailed: 'Could not add the screenshot to the message',
@@ -59,9 +74,22 @@ window.__ModuleLoader__.load({
         button: '截图',
         hint: '拖动选择任意区域 · Enter 确认 · Esc 取消',
         switchHint: 'Tab 切换显示器',
+        annotateHint: '选工具后在选区内标注 · Ctrl+Z 撤销',
         display: '显示器 {index}',
         confirm: '添加到输入框',
         cancel: '取消',
+        rect: '矩形',
+        ellipse: '圆形',
+        arrow: '箭头',
+        text: '文字',
+        marker: '序号',
+        undo: '撤销',
+        reselect: '重选',
+        pin: '钉图',
+        copy: '复制',
+        send: '发送',
+        pinHint: '拖动移动 · 滚轮缩放 · 右键关闭',
+        copied: '已复制到剪贴板',
         size: '{width} × {height}',
         failed: '截图失败：{reason}',
         insertFailed: '无法把截图添加到输入框',
@@ -140,11 +168,18 @@ window.__ModuleLoader__.load({
       // 404 is a Host that predates this route; 409 is a browser that cannot see
       // this machine's screens. Both keep the in-page picker.
       if (response.status === 404 || response.status === 409) return null
-      if (response.status === 204) return { cancelled: true, blob: null }
+      if (response.status === 204) return { cancelled: true, action: 'send', blob: null }
       if (!response.ok) return null
       const mediaType = String(response.headers.get('content-type') ?? '')
+      if (mediaType.includes('application/json')) {
+        // The Host handled the result itself: pinned on the desktop, or copied.
+        const payload = await response.json().catch(() => null)
+        const action = payload !== null && typeof payload === 'object' ? payload.action : undefined
+        if (action === 'copy' || action === 'pin') return { cancelled: false, action, blob: null }
+        return null
+      }
       if (!mediaType.includes('image/png')) return null
-      return { cancelled: false, blob: await response.blob() }
+      return { cancelled: false, action: 'send', blob: await response.blob() }
     }
 
     /** Append already-created draft attachment ids to the composer's current draft. */
@@ -721,11 +756,29 @@ window.__ModuleLoader__.load({
           try {
             const native = await requestNativePick({
               hint: t('hint'),
+              hintAnnotate: t('annotateHint'),
               cancel: t('cancel'),
               confirm: t('confirm'),
+              rect: t('rect'),
+              ellipse: t('ellipse'),
+              arrow: t('arrow'),
+              text: t('text'),
+              marker: t('marker'),
+              undo: t('undo'),
+              reselect: t('reselect'),
+              pin: t('pin'),
+              copy: t('copy'),
+              send: t('send'),
+              pinHint: t('pinHint'),
             })
             if (native !== null) {
               if (native.cancelled) return
+              if (native.action === 'copy') {
+                showNotice(t('copied'))
+                return
+              }
+              // A pinned copy stays on the desktop; nothing enters the draft.
+              if (native.action === 'pin') return
               await attach(native.blob)
               return
             }

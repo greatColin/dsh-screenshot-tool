@@ -385,11 +385,61 @@ function pickerExecutable() {
 }
 
 /**
- * Freeze every display, show one native overlay per display, and return the
- * cropped region the user confirmed.
+ * Show a pinned copy on the desktop. The pin owns its own window and must not
+ * hold this request or this Host open, so its stdio is dropped and the handle
+ * is unreferenced as soon as the process exists.
+ * @returns once the process has started; it is not awaited to completion.
+ */
+function spawnPinnedWindow(pinPath, pinX, pinY, hint) {
+  return new Promise((resolve, reject) => {
+    if (typeof pinPath !== 'string' || pinPath === '') {
+      reject(new Error('the picker produced no pinned image'))
+      return
+    }
+    const args = [
+      '-NoLogo',
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-WindowStyle',
+      'Hidden',
+      '-File',
+      PICKER_SCRIPT,
+      '-Pin',
+      pinPath,
+      '-PinX',
+      String(pinX),
+      '-PinY',
+      String(pinY),
+    ]
+    if (typeof hint === 'string' && hint !== '') args.push('-PinHint', hint)
+    // The pin lives until the user closes it. Pipes (rather than 'ignore') are
+    // what keeps its PowerShell host alive; they are drained and unreferenced so
+    // neither the request nor this Host waits on the window.
+    const child = spawn(pickerExecutable(), args, {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    child.once('error', reject)
+    child.stdout.resume()
+    child.stderr.resume()
+    child.once('spawn', () => {
+      child.unref()
+      child.stdout.unref()
+      child.stderr.unref()
+      resolve()
+    })
+  })
+}
+
+
+/**
+ * Freeze every display, show one native overlay per display, and return what
+ * the user chose: a crop to send, a clipboard copy, or a pinned copy.
  * @param labels - localized toolbar text.
  * @param onSpawn - receives the child so an abandoned request can kill it.
- * @returns `{ cancelled: true }` or `{ png, width, height }`.
+ * @returns `{ cancelled: true }`, `{ action: 'copy' | 'pin', ... }`, or `{ png, width, height }`.
  */
 async function pickRegionNatively(labels, onSpawn) {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-screenshot-pick-'))
@@ -417,10 +467,19 @@ async function pickRegionNatively(labels, onSpawn) {
     if (typeof result !== 'object' || result === null) throw new Error('the picker reported no result')
     if (typeof result.error === 'string') throw new Error(result.error)
     if (result.cancelled === true) return { cancelled: true }
+    const action = result.action === 'pin' || result.action === 'copy' ? result.action : 'send'
+    if (action !== 'send') {
+      return {
+        action,
+        pin: typeof result.pin === 'string' ? result.pin : '',
+        pinX: Number.isFinite(Number(result.pinX)) ? Number(result.pinX) : 0,
+        pinY: Number.isFinite(Number(result.pinY)) ? Number(result.pinY) : 0,
+      }
+    }
     const png = await readFile(typeof result.file === 'string' ? result.file : outputPath)
     const size = pngDimensions(png)
     if (size === undefined) throw new Error('the picker produced no PNG')
-    return { png, width: size.width, height: size.height }
+    return { action: 'send', png, width: size.width, height: size.height }
   } finally {
     await rm(directory, { recursive: true, force: true }).catch(() => {})
   }
@@ -507,10 +566,23 @@ export function apply(ctx) {
         return
       }
       const body = await readJsonBody(req)
+      // Toolbar text is localized by the page: the Host only carries the words.
       const labels = {
         hint: readLabel(body?.labels, 'hint', ''),
+        hintAnnotate: readLabel(body?.labels, 'hintAnnotate', ''),
         cancel: readLabel(body?.labels, 'cancel', 'Cancel'),
         confirm: readLabel(body?.labels, 'confirm', 'Done'),
+        rect: readLabel(body?.labels, 'rect', 'Rect'),
+        ellipse: readLabel(body?.labels, 'ellipse', 'Ellipse'),
+        arrow: readLabel(body?.labels, 'arrow', 'Arrow'),
+        text: readLabel(body?.labels, 'text', 'Text'),
+        marker: readLabel(body?.labels, 'marker', 'Number'),
+        undo: readLabel(body?.labels, 'undo', 'Undo'),
+        reselect: readLabel(body?.labels, 'reselect', 'Reselect'),
+        pin: readLabel(body?.labels, 'pin', 'Pin'),
+        copy: readLabel(body?.labels, 'copy', 'Copy'),
+        send: readLabel(body?.labels, 'send', 'Send'),
+        pinHint: readLabel(body?.labels, 'pinHint', ''),
       }
       let child = null
       let abandoned = false
@@ -535,6 +607,21 @@ export function apply(ctx) {
       if (picked.cancelled) {
         res.statusCode = 204
         res.end()
+        return
+      }
+      if (picked.action === 'pin') {
+        try {
+          await spawnPinnedWindow(picked.pin, picked.pinX, picked.pinY, labels.pinHint)
+        } catch (error) {
+          if (picked.pin !== '') await rm(picked.pin, { force: true }).catch(() => {})
+          sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) })
+          return
+        }
+        sendJson(res, 200, { action: 'pin' })
+        return
+      }
+      if (picked.action === 'copy') {
+        sendJson(res, 200, { action: 'copy' })
         return
       }
       res.statusCode = 200

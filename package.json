@@ -1,9 +1,9 @@
 {
   "name": "dsh-screenshot-tool",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Chat-app-style region screenshot for the DeepSeek Harness web composer: one click freezes every display, a native always-on-top window on each real screen takes the region at 1:1, and the crop lands in the message draft.",
+  "description": "Chat-app-style region screenshot for the DeepSeek Harness web composer: one click freezes every display, a native always-on-top window on each real screen takes the region at 1:1, annotates it with shapes, arrows, text and numbered markers, and the result can be pinned on the desktop, copied, or sent into the message draft.",
   "author": "greatColin",
   "license": "MIT",
   "repository": {
