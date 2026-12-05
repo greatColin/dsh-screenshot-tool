@@ -1,6 +1,13 @@
+<p align="right"><img src="icon.svg" width="72" alt="Screenshot tool"></p>
+
 # dsh-screenshot-tool
 
 **English** · [中文说明](#中文说明)
+
+[![dsh](https://img.shields.io/badge/dsh-0.2.x-4b6bfb)](#compatibility)
+[![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
+[![platform](https://img.shields.io/badge/platform-web%20GUI%20%C2%B7%20windows%20native-8b5cf6)](#compatibility)
+[![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin)
 
 > Chat-app-style region screenshot for the DeepSeek Harness web composer — one click freezes every
 > display, a native always-on-top window on each real screen takes the region at 1:1 and lets you
@@ -40,7 +47,8 @@ native.
 - **Local only** — pixels travel over localhost and both routes keep the harness connection fence;
   temporary files are removed right after use, and nothing is sent automatically.
 
-<!-- TODO(demo): add a screenshot of the per-display overlay and the composer attachment rail, e.g. docs/demo.png -->
+<!-- TODO(demo): replace with a shot of the per-display overlay and the composer attachment rail -->
+![Screenshot button in the composer tool row](docs/demo.png)
 
 ## Install
 
@@ -236,3 +244,18 @@ node test/overlay-check.mjs   # 会真实弹出覆盖层并自动框选一次（
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## More dsh plugins
+
+Other plugins by the same author — install any of them the same way:
+
+| Plugin | What it does |
+|---|---|
+| [dsh-inline-html](https://github.com/greatColin/dsh-inline-html) | Render html fences as sandboxed, interactive pages inline in the chat. |
+| [dsh-prompt-manager](https://github.com/greatColin/dsh-prompt-manager) | Edit the instruction files and skills that reach the model context. |
+| [dsh-quota-panel](https://github.com/greatColin/dsh-quota-panel) | Floating card showing each saved key's plan allowance. |
+| [dsh-token-usage](https://github.com/greatColin/dsh-token-usage) | Hourly token usage per session and workspace. |
+
+同一作者的其他 dsh 插件，安装方式都相同。
