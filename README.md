@@ -4,7 +4,14 @@
 
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
 
-<p align="center">[![dsh](https://img.shields.io/badge/dsh-0.2.x-4b6bfb)](#compatibility) [![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE) [![platform](https://img.shields.io/badge/platform-web%20GUI%20%C2%B7%20windows%20native-8b5cf6)](#compatibility) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) ![Screenshot button in the composer tool row](docs/demo.png)</p>
+<div align="center">
+
+<a href="#compatibility"><img src="https://img.shields.io/badge/dsh-0.2.x-4b6bfb" alt="dsh"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3da639" alt="license"></a>
+<a href="#compatibility"><img src="https://img.shields.io/badge/platform-web%20GUI%20%C2%B7%20windows%20native-8b5cf6" alt="platform"></a>
+<a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/topic-dsh--plugin-orange" alt="topic"></a>
+
+</div>
 
 > Chat-app-style region screenshot for the DeepSeek Harness web composer — one click freezes every
 > display, a native always-on-top window on each real screen takes the region at 1:1 and lets you
