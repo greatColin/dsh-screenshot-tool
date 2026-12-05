@@ -1,13 +1,10 @@
-<p align="right"><img src="icon.svg" width="72" alt="Screenshot tool"></p>
+<p align="center"><img src="icon.svg" width="96" alt="dsh-screenshot-tool"></p>
 
-# dsh-screenshot-tool
+<h1 align="center">dsh-screenshot-tool</h1>
 
-**English** · [中文说明](#中文说明)
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
 
-[![dsh](https://img.shields.io/badge/dsh-0.2.x-4b6bfb)](#compatibility)
-[![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE)
-[![platform](https://img.shields.io/badge/platform-web%20GUI%20%C2%B7%20windows%20native-8b5cf6)](#compatibility)
-[![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin)
+<p align="center">[![dsh](https://img.shields.io/badge/dsh-0.2.x-4b6bfb)](#compatibility) [![license](https://img.shields.io/badge/license-MIT-3da639)](LICENSE) [![platform](https://img.shields.io/badge/platform-web%20GUI%20%C2%B7%20windows%20native-8b5cf6)](#compatibility) [![topic](https://img.shields.io/badge/topic-dsh--plugin-orange)](https://github.com/topics/dsh-plugin) ![Screenshot button in the composer tool row](docs/demo.png)</p>
 
 > Chat-app-style region screenshot for the DeepSeek Harness web composer — one click freezes every
 > display, a native always-on-top window on each real screen takes the region at 1:1 and lets you
@@ -156,93 +153,7 @@ plugin_manager install_bundle  target: <absolute path to this repository>
 
 ---
 
-## 中文说明
-
-> 给 DeepSeek Harness 的 Web 输入框补上聊天工具式的区域截图：点一下 `+` 旁边的按钮，冻结全部显示器，
-> 每块真实屏幕上出现一个置顶的覆盖窗，直接在该屏按 1:1 原生像素框选、加标注，然后钉图 / 复制 / 发送到输入框。
-
-Harness 本来就支持粘贴、拖拽图片，但截图仍要经过「系统截图 → 存文件 → 选文件」三步。这个插件把它并成一个按钮：
-抓屏在 Host 进程完成（不弹浏览器权限框、按显示器物理分辨率、一次抓全部屏），**框选发生在真实屏幕上**，而不是在页面里
-缩小显示；确认后的裁剪图走输入框自己的草稿附件管线，缩略图、上传进度、失败重试、发送逻辑全部复用。
-
-### 特性
-
-- **在真实屏幕上框选**：Windows 下每块显示器各有一个无边框置顶窗口，铺着自己那块屏的冻结画面（和微信 / QQ / 系统截图
-  工具一致）。其他窗口被压暗，拖出来的选区按原生像素还原，4K 屏上就是 1:1。
-- **一键多屏**：一次调用冻结并覆盖所有显示器，按左→右编号，鼠标所在那块屏的窗口先拿到焦点。
-- **原生像素**：抓屏与覆盖层都是 per-monitor DPI 感知，125% / 150% 缩放不会模糊或偏移。
-- **键盘优先**：Enter / 双击确认，Esc / 右键取消，覆盖窗底部也有「取消 / 完成」按钮。
-- **就地标注**：确认前可以画矩形、圆形、箭头，写文字（14 / 18 / 22 / 28 / 36 像素五档），或点序号标记
-  （圆圈数字自动累加 1、2、3…）；`Ctrl+Z` 撤销上一笔，「重选」回到框选步骤。
-- **钉图 / 复制 / 发送**：分隔线右边是结果去向——钉在桌面上（拖动移动、滚轮缩放，窗口尺寸跟着图片走，
-  不会留一圈透明区域挡住点击）、复制到剪贴板、或放进消息草稿。
-- **平滑回退**：Host 无法把窗口放到用户眼前的屏幕上时（macOS、Linux，或远程浏览器访问），页面自己用同一批冻结画面
-  做全屏框选，并提供显示器切换（仅框选，无标注工具）。
-- **确认即插入**：通过输入框的草稿附件接口插入，缩略图、上传进度、失败重试、发送逻辑全部复用。
-- **本地优先**：像素只在 localhost 传输，两条路由都复用 Harness 的认证围栏；临时文件即用即删，不自动发送消息。
-
-### 安装
-
-本地 bundle 安装（不发布 npm）：先克隆仓库，然后在 Harness 里把该目录作为 bundle 安装：
-
-```text
-plugin_manager install_bundle  target: <本仓库的绝对路径>
-```
-
-安装后，输入框左侧工具行、`+` 添加按钮旁边会出现截图按钮。包名 `dsh-screenshot-tool` 与仓库同名，Loader 行 id 为
-`screenshot-tool`。
-
-### 使用
-
-1. 点击工具行里的截图按钮（转圈表示正在抓屏，约 1–2 秒）。所有显示器被冻结画面压暗。
-2. 想在哪个屏幕上选就在哪个屏幕上拖。
-3. 需要时先标注：选「矩形 / 圆形 / 箭头 / 文字 / 序号」，再在选区内点击或拖动；选文字时上方会出现
-   14 / 18 / 22 / 28 / 36 像素的字号行；序号点一下加一个，数字自动 1、2、3…；`Ctrl+Z` 撤销上一笔，
-   「重选」回到第 2 步。
-4. 分隔线右侧选结果去向：**钉图** 把裁剪图钉在桌面上（拖动移动、滚轮缩放、右键 / Esc / 双击关闭）；
-   **复制** 放进剪贴板；**发送**（或 Enter / 双击）放进消息草稿。**Esc / 右键 / 取消** 放弃。
-   每块屏各自一个覆盖窗、各自一份选区。
-5. 发送的截图出现在输入框附件栏，焦点回到输入框，不会自动发送。
-
-### 兼容性
-
-- 面向 **DeepSeek Harness 0.2.x 桌面版 / Web GUI**；非官方插件，与 DeepSeek 无隶属关系。
-- 原生按屏覆盖层**仅 Windows**（`overlay.ps1`：PowerShell + WinForms + GDI）；macOS / Linux 只抓单屏
-  （`screencapture` / `gnome-screenshot`）并在页面内框选；从另一台机器访问本 Host 的浏览器同样回退到页面内框选。
-- Client 半边依赖 Harness 内部的插槽与草稿接口（`conversation.input.left`、`createDrafts()` /
-  `addAttachments()`），属于非公开契约，Harness 升级后可能需要适配。
-- 修改 `client.js` 刷新页面生效；修改 `index.js` 或 `overlay.ps1` 需要**重启 DSH 应用**（Host 端运行期不热更）。
-
-### 已知限制
-
-- **一次只能选一块屏**：一条选区不能横跨两块显示器，每块屏的覆盖窗各自管自己的矩形（桌面聊天工具同样是这个行为）。
-- **标注只在原生覆盖层**：页面回退路径（macOS、Linux、远程访问）只做框选，没有绘图工具；标注是 Windows 覆盖层的能力。
-- **钉图是独立窗口**：钉住的图是一个脱离的置顶窗口，截图覆盖层关掉后它仍然在，右键 / Esc / 双击关闭。
-- **应用窗口会被拍进去**：抓的是屏幕，Harness 窗口本身也在冻结画面里；覆盖层不会像专用截图工具那样先把应用藏起来。
-- **抓屏耗时**：一次 PowerShell 启动完成全部显示器的冻结与覆盖，约 1–2 秒，按钮上有转圈提示。
-- **安全桌面**：锁屏或 UAC 安全桌面无法抓取，失败信息会显示在输入框上方。
-
-### 协议
-
-`POST /screenshot-tool/pick`（本客户端使用的原生路径）：`200 image/png` 返回「发送」的选区（物理像素裁剪）；
-`200 application/json {"action":"copy"|"pin"}` 表示 Host 已经复制到剪贴板或钉到桌面；`204` 用户取消；
-`409` 本 Host 没有原生截图窗（非 Windows，或调用方不在本机），页面转用自己的框选；`GET` → `405`，
-未认证 / 跨站 → `401` / `403`。
-
-`POST /screenshot-tool/capture`（页面内路径与旧协议）：`Accept: application/json` → 多屏 JSON（每屏几何信息 +
-PNG data URL）；其他 `Accept` → 单屏 `image/png`；`GET` → `405`，未认证 / 跨站 → `401` / `403`。
-
-### 开发
-
-```powershell
-node --check index.js
-node --check client.js
-node test/capture-check.mjs
-node test/overlay-check.mjs   # 会真实弹出覆盖层并自动框选一次（约 2 秒）
-```
-
 ## License
-
 MIT — see [LICENSE](LICENSE).
 
 ---
@@ -255,7 +166,5 @@ Other plugins by the same author — install any of them the same way:
 |---|---|
 | [dsh-inline-html](https://github.com/greatColin/dsh-inline-html) | Render html fences as sandboxed, interactive pages inline in the chat. |
 | [dsh-prompt-manager](https://github.com/greatColin/dsh-prompt-manager) | Edit the instruction files and skills that reach the model context. |
-| [dsh-quota-panel](https://github.com/greatColin/dsh-quota-panel) | Floating card showing each saved key's plan allowance. |
+| [dsh-quota-panel](https://github.com/greatColin/dsh-quota-panel) | Floating card with each saved key's plan allowance. |
 | [dsh-token-usage](https://github.com/greatColin/dsh-token-usage) | Hourly token usage per session and workspace. |
-
-同一作者的其他 dsh 插件，安装方式都相同。
